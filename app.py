@@ -6,7 +6,6 @@ import shutil
 import pandas as pd
 import streamlit as st
 from docxtpl import DocxTemplate, RichText
-from docx2pdf import convert
 
 # ---------- CONFIG ----------
 APP_DIR = Path(__file__).parent
@@ -155,26 +154,14 @@ if st.button("Generate certificates", type="primary", disabled=not excel_file):
 
             progress.progress(idx / len(grouped), text=f"Generated {idx} of {len(grouped)}")
 
-        # Convert all DOCX to PDF
-        pdf_ok = True
-        pdf_error = None
-        try:
-            convert(str(OUTPUT_DIR), str(OUTPUT_DIR))
-        except Exception as e:
-            pdf_ok = False
-            pdf_error = str(e)
 
         # Build ZIP
         zip_buffer = BytesIO()
         with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
             for file_path in OUTPUT_DIR.iterdir():
-                if file_path.suffix.lower() in [".docx", ".pdf"]:
+                if file_path.suffix.lower() == ".docx":
                     zf.write(file_path, arcname=file_path.name)
 
-        if pdf_ok:
-            st.success("Done. DOCX and PDF files were generated.")
-        else:
-            st.warning(f"DOCX files were generated, but PDF conversion failed: {pdf_error}")
 
         st.download_button(
             label="Download ZIP",
